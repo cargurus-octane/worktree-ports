@@ -1,0 +1,41 @@
+{
+  "$comment": [
+    "Commit this at your repo root. It is the only file a team edits to adopt the scheme.",
+    "Block b gets, per pool: base + b*stride + offset. Block 0 is the primary checkout.",
+    "Leave headroom in each stride so a new service can be added later without",
+    "reallocating every worktree — that headroom is the whole point of the stride."
+  ],
+  "version": 1,
+  "modulus": 89,
+  "worktree": {
+    "prefix": "wt-"
+  },
+  "pools": {
+    "app": {
+      "base": 4010,
+      "stride": 5,
+      "services": {
+        "WEB": 0,
+        "API": 1,
+        "DEBUG": 2
+      }
+    },
+    "data": {
+      "base": 5432,
+      "stride": 2,
+      "services": {
+        "POSTGRES": 0,
+        "REDIS": 1
+      }
+    }
+  },
+  "env": {
+    "file": ".env",
+    "prefix": "PORT_",
+    "extra": {
+      "COMPOSE_PROJECT_NAME": "{slug}",
+      "WORKTREE_SLUG": "{slug}",
+      "DB_SCHEMA": "{slug_snake}"
+    }
+  }
+}

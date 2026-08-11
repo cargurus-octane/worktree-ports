@@ -1,0 +1,8 @@
+{
+  "name": "worktree-ports",
+  "description": "Parallel worktree + port isolation for local development",
+  "owner": { "name": "jboyd" },
+  "plugins": [
+    { "source": "./", "name": "worktree-ports" }
+  ]
+}

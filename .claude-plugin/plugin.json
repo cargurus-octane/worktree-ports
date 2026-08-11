@@ -1,0 +1,6 @@
+{
+  "name": "worktree-ports",
+  "version": "0.1.0",
+  "description": "Isolated parallel dev environments: one git worktree per ticket, each owning a deterministic block of ports. Stack-agnostic and tracker-agnostic.",
+  "author": { "name": "jboyd" }
+}
