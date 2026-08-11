@@ -13,7 +13,7 @@ concurrent agent sessions practical.
 ## Install
 
 ```
-/plugin marketplace add <org>/worktree-ports
+/plugin marketplace add cargurus-octane/worktree-ports
 /plugin install worktree-ports@worktree-ports
 ```
 
