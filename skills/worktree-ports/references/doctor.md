@@ -69,6 +69,33 @@ container runtime or VPN client whose death is disruptive.
 
 Git has a registered worktree whose directory is gone. `git worktree prune`.
 
+Worth one question before you prune: if the directory was deleted by hand rather
+than through `rm`, its teardown hook never ran, and its containers, volumes, and
+schemas are still there under a slug nothing points at any more. Pruning the git
+metadata hides the only remaining evidence. Check for orphans first.
+
+### `REAPABLE` — info
+
+The worktree holds nothing that would be lost: the tree is clean, no commit on
+its branch exists only here, and nothing is listening on its ports. It is safe
+to tear down with `rm`, and it is what `prune` sweeps.
+
+Two ways a branch qualifies, and the second is a judgment call worth knowing
+about:
+
+- **Merged** — the branch tip is an ancestor of `origin/HEAD` (falling back to
+  `origin/main`, `origin/master`, `main`, `master`). Unambiguous.
+- **Upstream gone** — the branch had a remote branch and the remote deleted it,
+  which is what GitHub-style hosts do after a merge. A squash merge leaves no
+  ancestry at all, so this is the *only* signal that ever clears a squash-merged
+  branch. The inference is that work which reached the remote is not local-only.
+  It is right almost always, and wrong if someone force-deleted an unmerged
+  remote branch. `remove.py` still refuses on a dirty tree either way.
+
+`REAPABLE` is informational and never blocks. It is a suggestion, not a verdict —
+a worktree can be perfectly reapable and still be one the user is mid-thought on,
+so show the list before removing anything.
+
 ## Reporting
 
 State the failure predicate, the exact command that showed it, and what is left

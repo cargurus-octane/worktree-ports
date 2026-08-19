@@ -1,7 +1,8 @@
 # adopt — onboard a repo
 
-Goal: produce a committed `ports.manifest.json` and a `post-init.sh` skeleton
-that fit *this* repo. The output is the team's, not a copy of someone else's.
+Goal: produce a committed `ports.manifest.json` and `post-init.sh` /
+`pre-remove.sh` skeletons that fit *this* repo. The output is the team's, not a
+copy of someone else's.
 
 Do not skip the inference step and paste the template. A wrong stride does not
 fail loudly — it collides at block 2, weeks later, on someone else's machine.
@@ -59,15 +60,30 @@ side, and confirm two things explicitly:
 - `post-init.sh` at the repo root — committed, executable, skeleton only.
   Move the repo's existing local-setup steps into it if there is an obvious
   existing script; otherwise leave the TODO comments and say so.
+- `pre-remove.sh` at the repo root — committed, executable, skeleton only. It
+  undoes `post-init.sh`, so fill it in from what you just put there: every
+  container, volume, schema, or daemon that setup creates needs a line here, or
+  it outlives every worktree that ever existed. Say which teardown lines you
+  inferred and which the team must write. Scope each one to the slug.
 - Add the env file to `.gitignore` if it is not already ignored. **Check first**
   — if the repo commits its env file, stop and raise it, because per-worktree
   env files cannot be committed and that is a real conflict with their workflow.
+- Ignore the worktree directory. New worktrees default to `<repo-root>/.worktrees/`
+  (`worktree.dir` in the manifest), which git does *not* ignore on its own, so
+  add `/.worktrees/` to `.gitignore`. Then exclude it anywhere else the repo
+  walks its own tree, because each worktree is a full second copy of the source:
+  `.dockerignore` (build context), test/lint/format globs, watchers, and
+  `tsconfig` / IDE index excludes. Report which of these you added and which the
+  team must add themselves.
+- If the repo's tooling cannot be told to skip a subdirectory, set
+  `worktree.dir` to `".."` for the old sibling layout instead, and say why.
 
 ## 5. Document it where the team will actually look
 
 Add a short section to the repo's README (or `AGENTS.md`/`CLAUDE.md` if one
-exists) covering: how to create a worktree, that ports come from the env file
-and must never be hardcoded, and the stale-env symptom from
+exists) covering: how to create a worktree, how to tear one down (and that
+`rm -rf` on the directory strands its containers), that ports come from the env
+file and must never be hardcoded, and the stale-env symptom from
 `references/doctor.md`. Keep it under 20 lines and link the manifest.
 
 ## 6. Verify
