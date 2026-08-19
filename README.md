@@ -23,14 +23,22 @@ Then, in the repo you want to onboard:
 /worktree-ports adopt
 ```
 
-That inspects the repo, proposes a port layout, and writes two committed files:
+That inspects the repo, proposes a port layout, and writes three committed
+files:
 
 - `ports.manifest.json` — the port layout. The only file you edit.
-- `post-init.sh` — your setup hook. Dependencies, secrets, codegen. Yours; the
-  skill creates it once and never touches it again.
+- `post-init.sh` — your setup hook. Dependencies, secrets, codegen.
+- `pre-remove.sh` — your teardown hook. Containers, volumes, schemas.
 
-After that: `/worktree-ports new ABC-123`, and `/worktree-ports doctor` when
-something looks wrong.
+Both hooks are yours; the skill creates them once and never touches them again.
+
+After that: `/worktree-ports new ABC-123`, `/worktree-ports rm ABC-123` when the
+ticket ships, and `/worktree-ports doctor` when something looks wrong.
+
+New worktrees land in `<repo-root>/.worktrees/<name>`, git-ignored. Change
+`worktree.dir` in the manifest to put them elsewhere — `".."` restores the
+sibling-of-the-checkout layout. Only the directory's leaf name feeds the port
+hash, so moving the directory never moves anyone's ports.
 
 ## How allocation works
 
@@ -52,6 +60,22 @@ DB_SCHEMA=wt_abc_123
 PORT_API=4126
 PORT_WEB=4125
 ```
+
+## Cleanup
+
+`/worktree-ports rm ABC-123` runs `pre-remove.sh`, then deletes the worktree.
+`/worktree-ports prune` does it for every worktree that holds nothing unique.
+
+Removal frees no ports. The block is a pure function of the name, so nothing is
+released and recreating `wt-abc-123` tomorrow lands on the identical ports.
+Cleanup is entirely about what your setup hook created — which is why deleting a
+worktree with `rm -rf` is the wrong move: the containers, volumes, and schemas
+survive with nothing left pointing at them.
+
+Nothing is deleted without `--yes`, and four gates block a removal first:
+uncommitted changes, commits that exist only on that branch, a branch that is
+not merged, and a stack still listening on the block. `--force` overrides them
+for a single worktree, never for a sweep.
 
 ## The one rule
 
@@ -82,4 +106,5 @@ Usable directly, without the skill:
 |---|---|
 | `allocate.py` | slug → block → ports. Writes nothing. |
 | `write_env.py` | Applies an allocation. `--force` overwrites derived keys, `--ensure` preserves hand-set ones, so re-running is safe. |
-| `doctor.py` | Stale env files, block collisions, busy ports. Nonzero exit on error-severity findings. |
+| `doctor.py` | Stale env files, block collisions, busy ports, reapable worktrees. Nonzero exit on error-severity findings. |
+| `remove.py` | Teardown hook, then `git worktree remove`. Dry-run unless `--yes`; `--all-reapable` sweeps. |

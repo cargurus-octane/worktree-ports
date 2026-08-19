@@ -3,12 +3,15 @@
     "Commit this at your repo root. It is the only file a team edits to adopt the scheme.",
     "Block b gets, per pool: base + b*stride + offset. Block 0 is the primary checkout.",
     "Leave headroom in each stride so a new service can be added later without",
-    "reallocating every worktree — that headroom is the whole point of the stride."
+    "reallocating every worktree — that headroom is the whole point of the stride.",
+    "worktree.dir is where new worktrees are created, relative to the repo root.",
+    "Keep it ignored by git and by any build context. Set it to \"..\" for siblings."
   ],
   "version": 1,
   "modulus": 89,
   "worktree": {
-    "prefix": "wt-"
+    "prefix": "wt-",
+    "dir": ".worktrees"
   },
   "pools": {
     "app": {
